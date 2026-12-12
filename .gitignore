@@ -1,0 +1,8 @@
+*.gguf
+/llama.cpp/
+/venv/
+/joey-1/
+/waseigo/
+# copied at publish time, the versioned ones are at the root
+/*-decision-GGUF/graft.py
+/*-decision-GGUF/systemone.jinja
