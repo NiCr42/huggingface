@@ -10,6 +10,14 @@ Sources of two Hugging Face repositories. They make elephant-1 and joey-1 (decis
 
 Each folder holds the model card, `LICENSE` and `NOTICE`. `graft.py` and `systemone.jinja` are shared, and published with both models.
 
+## Documentation
+
+- [Decision metadata](docs/decision-metadata.md): the GGUF keys and the prompt template
+- [elephant-1](docs/elephant-1.md) and [joey-1](docs/joey-1.md): origin, conversion and files of each model
+- [Limitations](docs/limitations.md): differences with the reference engine
+- [Validation](docs/validation.md): what was measured, and what was not
+- [Licensing and credits](docs/licensing.md)
+
 ## Rebuild
 
 ```bash
