@@ -31,24 +31,16 @@ uv pip install --python venv/bin/python --index-strategy unsafe-best-match \
 
 transformers 5 is required: version 4 does not know joey-1's tokenizer class. It also installs `hf`, the Hugging Face client used below.
 
-**joey-1** (source revision `87eb48ac`)
-
 ```bash
-cmake -S llama.cpp -B llama.cpp/build && cmake --build llama.cpp/build --target llama-quantize -j
-make joey-1          # the vision tower, BF16, Q8_0, Q6_K, Q4_K_M, Q4_K_S, IQ4_XS
-make joey-1-Q6_K     # or a single format
+cmake -S llama.cpp -B llama.cpp/build && cmake --build llama.cpp/build --target llama-quantize llama-imatrix -j
+make joey-1            # the vision tower, BF16, Q8_0, Q6_K, Q4_K_M, Q4_K_S, IQ4_XS
+make elephant-1        # the same files; the 4-bit ones use an importance matrix
+make elephant-1-Q6_K   # or a single format
 ```
 
-`make` skips the files that already exist, so an interrupted build resumes where it stopped. Intermediate files are in `work/`. Details, and the
-warnings to expect, are in [joey-1](docs/joey-1.md).
-
-**elephant-1** (source revision `6494b79c`)
-
-```bash
-venv/bin/hf download waseigo/elephant-1-decision-GGUF --revision 6494b79c57cdac75edccf3661889975618175b3b --local-dir waseigo
-venv/bin/python graft.py waseigo/elephant-1-Q4_K_M.gguf elephant-1-decision-GGUF/elephant-1-Q4_K_M.gguf
-cp waseigo/elephant-1.mmproj-Q8_0.gguf elephant-1-decision-GGUF/mmproj-elephant-1-Q8_0.gguf
-```
+The source revisions are pinned in the `Makefile`: `87eb48ac` for joey-1, `2e80345f` for elephant-1. `make` skips the files that already exist, so
+an interrupted build resumes where it stopped. Intermediate files are in `work/`. Plan about 115 GB of disk for elephant-1, 35 GB for joey-1.
+Details, and the warnings to expect, are in [joey-1](docs/joey-1.md) and [elephant-1](docs/elephant-1.md).
 
 ## Check
 

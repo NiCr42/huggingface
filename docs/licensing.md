@@ -8,5 +8,4 @@ These builds are unofficial, and not affiliated with Baseten, Alibaba Cloud or Q
 When publishing a model:
 
 - keep its `LICENSE` and `NOTICE` files next to the weights;
-- credit `waseigo` for the template and the metadata approach (both models);
-- credit `mradermacher` for the Q4_K_M weights and the vision tower (elephant-1).
+- credit `waseigo` for the template and the metadata approach (both models).

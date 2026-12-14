@@ -5,7 +5,7 @@
 
 Run the server with --parallel 1. It tells how far a file is from BF16, not whether the answers are right.
 """
-import json,sys
+import json,sys,time
 from check import ask,probabilities   # check.py takes the URL from the same first argument
 
 TEXTS=[
@@ -47,8 +47,9 @@ def ranked(p):
     return sorted(p.items(),key=lambda o:-o[1])
 
 if __name__=='__main__':
-    path=sys.argv[2]
+    path=sys.argv[2]; ask(TEXTS[0],QUESTIONS); start=time.time()   # the first request warms the server up
     answers=[[text,k,probabilities(ask(text,{k:q})[k])] for text in TEXTS for k,q in QUESTIONS.items()]
+    duration=time.time()-start
     if '--save' in sys.argv:
         json.dump(answers,open(path,'w')); sys.exit()
     deltas=[]; changed=[]
@@ -59,4 +60,5 @@ if __name__=='__main__':
         if ranked(p)[0][0]!=first: changed.append(f'  {k:5} {first} -> {ranked(p)[0][0]} (BF16 margin {a-b:.2f}): {text}')
     deltas.sort(); n=len(deltas)
     print(f'difference with BF16: mean {sum(deltas)/n:.3f}, 95th percentile {deltas[int(.95*n)]:.3f}, max {deltas[-1]:.3f}')
+    print(f'{1000*duration/n:.1f} ms per question')
     print(f'same answer: {n-len(changed)} of {n}',*changed,sep='\n')
