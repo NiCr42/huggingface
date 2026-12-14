@@ -16,23 +16,27 @@ This was measured on the Q8_0 file.
 ## joey-1: effect of the quantization
 
 `compare.py` asks 120 public questions (24 texts in French and English, 5 questions each), one by one, and compares the probabilities with those
-of the BF16 model in llama.cpp. It measures the distance to BF16, not whether the answers are right. On CPU:
+of the BF16 model in llama.cpp, run on CPU. It measures the distance to BF16, not whether the answers are right. Each cell gives CPU / GPU /
+GPU with Vulkan.
 
-| File | Mean difference | 95th percentile | Max | Same answer |
+| File | Mean difference | 95th percentile | Max | Same answer, of 120 |
 |---|---|---|---|---|
-| Q8_0 | 0.006 | 0.019 | 0.025 | 119 of 120 |
-| Q6_K | 0.014 | 0.034 | 0.049 | 116 of 120 |
-| Q4_K_M | 0.038 | 0.106 | 0.154 | 112 of 120 |
-| Q4_K_S | 0.038 | 0.124 | 0.186 | 116 of 120 |
-| IQ4_XS | 0.037 | 0.104 | 0.143 | 115 of 120 |
+| BF16 | reference / 0.001 / 0.001 | reference / 0.003 / 0.002 | reference / 0.004 / 0.004 | reference / 120 / 120 |
+| Q8_0 | 0.006 / 0.005 / 0.005 | 0.019 / 0.017 / 0.018 | 0.025 / 0.027 / 0.034 | 119 / 119 / 119 |
+| Q6_K | 0.014 / 0.010 / 0.010 | 0.034 / 0.024 / 0.031 | 0.049 / 0.063 / 0.054 | 116 / 119 / 119 |
+| Q4_K_M | 0.038 / 0.038 / 0.038 | 0.106 / 0.100 / 0.104 | 0.154 / 0.138 / 0.146 | 112 / 115 / 114 |
+| Q4_K_S | 0.038 / 0.038 / 0.039 | 0.124 / 0.127 / 0.122 | 0.186 / 0.163 / 0.176 | 116 / 115 / 115 |
+| IQ4_XS | 0.037 / 0.037 / 0.037 | 0.104 / 0.112 / 0.115 | 0.143 / 0.139 / 0.137 | 115 / 115 / 115 |
+
+The BF16 row shows the effect of the GPU alone: almost none.
 
 The test does not separate the three 4-bit files. Every answer that changed was a close call: in BF16, the first two options were at most 0.17
 apart.
 
 ### Importance matrix
 
-Tested on joey-1 with 200 decision prompts (about 27,000 tokens, other texts and questions than `compare.py`), computed on BF16 with the
-decision metadata:
+Tested on joey-1, on CPU, with 200 decision prompts (about 27,000 tokens, other texts and questions than `compare.py`), computed on BF16
+with the decision metadata:
 
 | File | Mean difference, without | With | Gain, 95% interval |
 |---|---|---|---|
@@ -45,12 +49,12 @@ Every interval contains zero, so no file uses one. A larger calibration set coul
 
 ### CPU and GPU
 
-`check.py` passes on the five quantized files, on CPU and on GPU. Largest probability difference between the two, for the same
-question asked the same way:
+`check.py` passes on the six files on CPU and on GPU. Largest probability difference between the two, for the
+same question asked the same way:
 
-| Q8_0 | Q6_K | Q4_K_M | Q4_K_S | IQ4_XS |
-|---|---|---|---|---|
-| 0.006 | 0.069 | 0.016 | 0.008 | 0.055 |
+| BF16 | Q8_0 | Q6_K | Q4_K_M | Q4_K_S | IQ4_XS |
+|---|---|---|---|---|---|
+| 0.002 | 0.006 | 0.069 | 0.016 | 0.008 | 0.055 |
 
 The two large values come from one ambiguous question (which team handles a broken parcel with a refund request).
 
@@ -83,7 +87,7 @@ which is too little to conclude:
 | Model | CPU | GPU |
 |---|---|---|
 | elephant-1 Q4_K_M | 0.064 | not measured |
-| joey-1 BF16 | 0.017 | not measured |
+| joey-1 BF16 | 0.017 | 0.013 |
 | joey-1 Q8_0 | 0.010 | 0.014 |
 | joey-1 Q8_0 with `--parallel 1` | 0.000 | not measured |
 | joey-1 Q6_K | 0.054 | 0.030 |
@@ -93,6 +97,6 @@ which is too little to conclude:
 
 ## Not checked yet
 
-- elephant-1 on a GPU with `check.py`, joey-1 BF16 on a GPU, and `compare.py` on a GPU.
+- elephant-1 on a GPU.
 - The rebuild commands of the README in one go: each step was run, but separately.
 - Choices between 27 and 52 options, beyond the fact that the server answers.

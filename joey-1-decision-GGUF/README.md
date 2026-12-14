@@ -71,17 +71,19 @@ curl http://127.0.0.1:8080/v1/systemone -H 'Content-Type: application/json' -d '
 questions in French and English: same answer on 29 of 32, mean probability difference per task between 0.02 and 0.05, maximum 0.20.
 Images load and are answered, but were not compared with the reference.
 
-**Quantization.** Probabilities compared with those of the BF16 model in llama.cpp, on CPU, over 120 other questions in French and English:
+**Quantization.** Probabilities compared with those of the BF16 model in llama.cpp (run on CPU), over 120 other questions in French and
+English. Each cell gives CPU / GPU / GPU with Vulkan:
 
-| File | Mean difference | Max | Same answer |
+| File | Mean difference | Max | Same answer, of 120 |
 |---|---|---|---|
-| Q8_0 | 0.006 | 0.025 | 119 of 120 |
-| Q6_K | 0.014 | 0.049 | 116 of 120 |
-| Q4_K_M | 0.038 | 0.154 | 112 of 120 |
-| Q4_K_S | 0.038 | 0.186 | 116 of 120 |
-| IQ4_XS | 0.037 | 0.143 | 115 of 120 |
+| BF16 | reference / 0.001 / 0.001 | reference / 0.004 / 0.004 | reference / 120 / 120 |
+| Q8_0 | 0.006 / 0.005 / 0.005 | 0.025 / 0.027 / 0.034 | 119 / 119 / 119 |
+| Q6_K | 0.014 / 0.010 / 0.010 | 0.049 / 0.063 / 0.054 | 116 / 119 / 119 |
+| Q4_K_M | 0.038 / 0.038 / 0.038 | 0.154 / 0.138 / 0.146 | 112 / 115 / 114 |
+| Q4_K_S | 0.038 / 0.038 / 0.039 | 0.186 / 0.163 / 0.176 | 116 / 115 / 115 |
+| IQ4_XS | 0.037 / 0.037 / 0.037 | 0.143 / 0.139 / 0.137 | 115 / 115 / 115 |
 
-Every answer that changed was a close call in BF16. The quantized files were also run on a GPU with 12 simple questions.
+Every answer that changed was a close call in BF16.
 
 ## Known limitations
 
