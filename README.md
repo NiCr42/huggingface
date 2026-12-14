@@ -34,14 +34,13 @@ transformers 5 is required: version 4 does not know joey-1's tokenizer class. It
 **joey-1** (source revision `87eb48ac`)
 
 ```bash
-venv/bin/hf download baselabs/joey-1 --revision 87eb48acc94c1ed7ebc7bff6c66ca326ce578bf9 --local-dir joey-1
-venv/bin/python llama.cpp/convert_hf_to_gguf.py joey-1 --no-nextn --outtype q8_0 --outfile raw.gguf
-venv/bin/python llama.cpp/convert_hf_to_gguf.py joey-1 --mmproj --outtype q8_0 --outfile joey-1-decision-GGUF/mmproj-joey-1-Q8_0.gguf
-venv/bin/python graft.py raw.gguf joey-1-decision-GGUF/joey-1-Q8_0.gguf joey-1
+cmake -S llama.cpp -B llama.cpp/build && cmake --build llama.cpp/build --target llama-quantize -j
+make joey-1          # the vision tower, BF16, Q8_0, Q6_K, Q4_K_M, Q4_K_S, IQ4_XS
+make joey-1-Q6_K     # or a single format
 ```
 
-`--no-nextn`: the checkpoint has no MTP tensors, although its config announces one layer. The quantizer prints "invalid value" warnings:
-they come from near-zero rows (about 1e-37) of one tensor, and the resulting GGUF holds only finite values.
+`make` skips the files that already exist, so an interrupted build resumes where it stopped. Intermediate files are in `work/`. Details, and the
+warnings to expect, are in [joey-1](docs/joey-1.md).
 
 **elephant-1** (source revision `6494b79c`)
 
@@ -53,14 +52,17 @@ cp waseigo/elephant-1.mmproj-Q8_0.gguf elephant-1-decision-GGUF/mmproj-elephant-
 
 ## Check
 
-With `llama-server` running on one of the models (command in its card):
+Both need `llama-server` in the `PATH`; `make` starts it, then stops it. They run on CPU unless `GPU` names a device of
+`llama-server --list-devices`.
 
 ```bash
-python3 check.py http://127.0.0.1:8080
+make check-joey-1-Q8_0 GPU=Vulkan0
+make compare-joey-1-Q4_K_M GPU=Vulkan0
 ```
 
-It asks 12 public questions alone, then grouped, and prints how much the probabilities move. It fails if an obvious answer is wrong or if the
-limit of 52 options changes.
+- `check.py` asks 12 public questions alone, then grouped, and prints how much the probabilities move. It fails if an obvious answer is wrong or
+  if the limit of 52 options changes. It also runs alone on any server: `python3 check.py http://127.0.0.1:8080`.
+- `compare.py` asks 120 public questions and prints how far the answers are from those of the BF16 model, which always runs on CPU.
 
 ## Publish
 
