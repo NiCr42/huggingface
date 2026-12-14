@@ -11,6 +11,49 @@ OneJev `81ce62f` with `serve.patch`, BF16, on CPU, over 32 text questions:
 
 With `false`, the mean difference per task is between 0.02 and 0.05. Images are accepted, but were not compared.
 
+This was measured on the Q8_0 file.
+
+## joey-1: effect of the quantization
+
+`compare.py` asks 120 public questions (24 texts in French and English, 5 questions each), one by one, and compares the probabilities with those
+of the BF16 model in llama.cpp. It measures the distance to BF16, not whether the answers are right. On CPU:
+
+| File | Mean difference | 95th percentile | Max | Same answer |
+|---|---|---|---|---|
+| Q8_0 | 0.006 | 0.019 | 0.025 | 119 of 120 |
+| Q6_K | 0.014 | 0.034 | 0.049 | 116 of 120 |
+| Q4_K_M | 0.038 | 0.106 | 0.154 | 112 of 120 |
+| Q4_K_S | 0.038 | 0.124 | 0.186 | 116 of 120 |
+| IQ4_XS | 0.037 | 0.104 | 0.143 | 115 of 120 |
+
+The test does not separate the three 4-bit files. Every answer that changed was a close call: in BF16, the first two options were at most 0.17
+apart.
+
+### Importance matrix
+
+Tested on joey-1 with 200 decision prompts (about 27,000 tokens, other texts and questions than `compare.py`), computed on BF16 with the
+decision metadata:
+
+| File | Mean difference, without | With | Gain, 95% interval |
+|---|---|---|---|
+| Q6_K | 0.014 | 0.014 | -0.002 to 0.002 |
+| Q4_K_M | 0.038 | 0.034 | -0.002 to 0.010 |
+| Q4_K_S | 0.038 | 0.034 | -0.003 to 0.010 |
+| IQ4_XS | 0.037 | 0.039 | -0.009 to 0.005 |
+
+Every interval contains zero, so no file uses one. A larger calibration set could give another result.
+
+### CPU and GPU
+
+`check.py` passes on the five quantized files, on CPU and on GPU. Largest probability difference between the two, for the same
+question asked the same way:
+
+| Q8_0 | Q6_K | Q4_K_M | Q4_K_S | IQ4_XS |
+|---|---|---|---|---|
+| 0.006 | 0.069 | 0.016 | 0.008 | 0.055 |
+
+The two large values come from one ambiguous question (which team handles a broken parcel with a refund request).
+
 ## elephant-1: effect of the template fix
 
 Private set of 1,208 questions in French and English, with the open then the closed `<think>` block:
@@ -35,16 +78,21 @@ which is too little to conclude:
 
 ## Order of the questions
 
-`check.py` asks 12 public questions alone, then grouped. Measured on CPU:
+`check.py` asks 12 public questions alone, then grouped. Largest probability difference:
 
-| Model | Largest probability difference |
-|---|---|
-| elephant-1 | 0.064 |
-| joey-1 | 0.010 |
-| joey-1 with `--parallel 1` | 0.000 |
+| Model | CPU | GPU |
+|---|---|---|
+| elephant-1 Q4_K_M | 0.064 | not measured |
+| joey-1 BF16 | 0.017 | not measured |
+| joey-1 Q8_0 | 0.010 | 0.014 |
+| joey-1 Q8_0 with `--parallel 1` | 0.000 | not measured |
+| joey-1 Q6_K | 0.054 | 0.030 |
+| joey-1 Q4_K_M | 0.009 | 0.013 |
+| joey-1 Q4_K_S | 0.037 | 0.031 |
+| joey-1 IQ4_XS | 0.041 | 0.005 |
 
 ## Not checked yet
 
-- `check.py` on a GPU.
+- elephant-1 on a GPU with `check.py`, joey-1 BF16 on a GPU, and `compare.py` on a GPU.
 - The rebuild commands of the README in one go: each step was run, but separately.
 - Choices between 27 and 52 options, beyond the fact that the server answers.
