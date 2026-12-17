@@ -5,8 +5,7 @@
 ## Conversion
 
 - Source: `baselabs/joey-1`, revision `87eb48ac` (`model.safetensors` SHA-256 starts with `4c503ade`), fine-tuned from Qwen3.5-2B.
-- Converted once to BF16, then quantized with `llama-quantize`, without an importance matrix: it brought
-  [no measurable gain](validation.md#importance-matrix).
+- Converted once to BF16, then quantized with `llama-quantize`, without an importance matrix.
 - `--no-nextn`: `config.json` announces an MTP layer, but the checkpoint has no tensor for it. Without the option, the GGUF declares 25 blocks
   instead of 24.
 - `graft.py` adds the [decision metadata](decision-metadata.md) and sets `general.name`, which the converter takes from the folder name.
