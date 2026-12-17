@@ -7,8 +7,7 @@
 
 - Source: `baselabs/elephant-1`, revision `2e80345f` (`model.safetensors` SHA-256 starts with `682f0234`), fine-tuned from Qwen3.5-9B.
 - Converted once to BF16, then quantized with `llama-quantize`.
-- Q4_K_M, Q4_K_S and IQ4_XS use an importance matrix, which brings them [closer to BF16](validation.md#importance-matrix). `llama-imatrix`
-  computes it on BF16, from the 200 public prompts of `calibration.py`. Q8_0 and Q6_K do not use it.
+- No importance matrix.
 - `--no-nextn`: `config.json` announces an MTP layer, but the checkpoint has no tensor for it.
 - `graft.py` adds the [decision metadata](decision-metadata.md) and sets `general.name`, which the converter takes from the folder name.
 
@@ -19,9 +18,9 @@
 | `elephant-1-BF16.gguf` | 16.00 | 17,920,696,704 | `8a32dea6` |
 | `elephant-1-Q8_0.gguf` | 8.50 | 9,527,501,184 | `7eb06e88` |
 | `elephant-1-Q6_K.gguf` | 6.57 | 7,359,259,008 | `dec2f276` |
-| `elephant-1-Q4_K_M.gguf` | 5.07 | 5,681,013,344 | `3d1b7f94` |
-| `elephant-1-Q4_K_S.gguf` | 4.78 | 5,357,920,864 | `738d7910` |
-| `elephant-1-IQ4_XS.gguf` | 4.69 | 5,259,354,720 | `c656fc6d` |
+| `elephant-1-Q4_K_M.gguf` | 5.07 | 5,681,013,120 | `9468aee4` |
+| `elephant-1-Q4_K_S.gguf` | 4.78 | 5,357,920,640 | `bb6885f2` |
+| `elephant-1-IQ4_XS.gguf` | 4.72 | 5,290,811,776 | `54f2984a` |
 | `mmproj-elephant-1-Q8_0.gguf` | | 624,229,888 | `f87b91d7` |
 
 Which one to choose: Q8_0 by default, Q6_K to save space, IQ4_XS if size matters most (Q4_K_M on CPU, where it is faster). BF16 is not

@@ -32,9 +32,9 @@ uv pip install --python venv/bin/python --index-strategy unsafe-best-match \
 transformers 5 is required: version 4 does not know joey-1's tokenizer class. It also installs `hf`, the Hugging Face client used below.
 
 ```bash
-cmake -S llama.cpp -B llama.cpp/build && cmake --build llama.cpp/build --target llama-quantize llama-imatrix -j
+cmake -S llama.cpp -B llama.cpp/build && cmake --build llama.cpp/build --target llama-quantize -j
 make joey-1            # the vision tower, BF16, Q8_0, Q6_K, Q4_K_M, Q4_K_S, IQ4_XS
-make elephant-1        # the same files; the 4-bit ones use an importance matrix
+make elephant-1        # the same files
 make elephant-1-Q6_K   # or a single format
 ```
 
